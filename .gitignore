@@ -1,0 +1,17 @@
+# Quartus output
+output_files/
+db/
+incremental_db/
+build_id.v
+*.qws
+*.rpt
+*.summary
+*.smsg
+PLLJ_PLLSPE_INFO.txt
+.DS_Store
+
+# TG68 with this core's patch, written by cpu/apply.sh from third_party/TG68K.C
+cpu/TG68K.vhd
+cpu/TG68K_ALU.vhd
+cpu/TG68K_Pack.vhd
+cpu/TG68KdotC_Kernel.vhd

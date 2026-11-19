@@ -1,0 +1,6 @@
+[submodule "Template_MiSTer"]
+	path = Template_MiSTer
+	url = https://github.com/MiSTer-devel/Template_MiSTer.git
+[submodule "third_party/TG68K.C"]
+	path = third_party/TG68K.C
+	url = https://github.com/TobiFlex/TG68K.C.git

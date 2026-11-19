@@ -1,0 +1,105 @@
+<misterromdescription>
+    <name>Pop'n Music</name>
+    <setname same_dir="1">popn1a</setname>
+    <rbf>DJMain</rbf>
+    <mameversion>0289</mameversion>
+    <year>1998</year>
+    <manufacturer>Konami</manufacturer>
+    <category>Rhythm</category>
+
+    <!--
+      SDRAM layout; must match BASE_* in rtl/djmain_main.vhd.
+        0x000000  program ROM   1MB
+        0x100000  sprite ROM    2MB
+        0x300000  (unused)
+        0x800000  tile ROM      2MB
+        0x1000000 sound RAM (no ROM: loaded from the HDD at run time)
+    -->
+
+    <rom index="0" zip="/DJMain/popn1a.zip|/games/DJMain/popn1a.zip" md5="none">
+        <!-- program ROM: 68020 big-endian, even address is the high byte -->
+        <interleave output="16">
+            <part name="803aaa01.6a" map="01"/>
+            <part name="803aaa02.8a" map="10"/>
+        </interleave>
+
+        <!-- sprite ROM 2MB -->
+        <interleave output="16">
+            <part name="803aaa03.19a" map="01"/>
+            <part name="803aaa04.20a" map="10"/>
+        </interleave>
+        <interleave output="16">
+            <part name="803aaa05.22a" map="01"/>
+            <part name="803aaa06.24a" map="10"/>
+        </interleave>
+
+        <!-- pad 0x300000 to 0x800000 -->
+        <part repeat="0x500000">00</part>
+
+        <!-- tile ROM 2MB -->
+        <interleave output="16">
+            <part name="803aaa07.22d" map="01"/>
+            <part name="803aaa08.23d" map="10"/>
+        </interleave>
+        <interleave output="16">
+            <part name="803aaa09.25d" map="01"/>
+            <part name="803aaa10.27d" map="10"/>
+        </interleave>
+    </rom>
+
+    <!--
+      Disk check: CRC32 of LBA 0 (one raw 512-byte sector), so that a ROM
+      set and disk that do not belong together are rejected at boot.
+      Big-endian. popn1a: 0x45482C3F.
+    -->
+    <rom index="1">
+        <part>45 48 2C 3F</part>
+    </rom>
+
+    <!--
+      Address of the power-on memory test routine (4 bytes, big-endian).
+      While Fast boot is on, the core makes it report a pass at once.
+    -->
+    <rom index="4">
+        <part>00 00 9A D2</part>
+    </rom>
+
+    <!--
+      Which kind of game this is, as flags. Bit 0 wires the buttons up the
+      Pop'n Music way; bit 1 says the IDE sits at 0xC00000 and the tile VRAM
+      at 0xF00000, which is how Pop'n Music 1 has it and the other way round
+      from every other title; bit 2 says the disk is locked with an ATA
+      password. So 00 = beatmania up to 3rd MIX, 04 = beatmania 4th MIX and
+      later, 01 = Pop'n Music 2 and 3, 03 = Pop'n Music 1.
+    -->
+    <rom index="2">
+        <part>03</part>
+    </rom>
+
+    <!--
+      DIP names are shortened from the MAME 0.289 definitions: the MiSTer
+      OSD shows name and value on one line, and a long name leaves no room
+      for the value, which makes the item unusable. Items MAME lists as
+      Unknown are left out.
+
+      Options are listed in ascending DIP value order; this cannot be
+      changed.
+    -->
+    <switches default="FF,FF,FF" base="0">
+        <!-- DSW1 -->
+        <dip name="Coinage" bits="0,3" ids="Free Play,1P 5C / Continue 5C,1P 5C / Continue 4C,1P 5C / Continue 3C,1P 5C / Continue 2C,1P 5C / Continue 1C,1P 4C / Continue 4C,1P 4C / Continue 3C,1P 4C / Continue 2C,1P 4C / Continue 1C,1P 3C / Continue 3C,1P 3C / Continue 2C,1P 3C / Continue 1C,1P 2C / Continue 2C,1P 1C / Continue 1C,1P 2C / Continue 1C"/>
+        <dip name="Jamming Gauge Blocks" bits="6,7" ids="8,7,5,6"/>
+        <!-- DSW2 -->
+        <dip name="Gauge Increment Level" bits="8,9" ids="3,0,2,1"/>
+        <dip name="Gauge Decrement Level" bits="10,11" ids="3,0,2,1"/>
+        <dip name="Normal Mode Jamming" bits="12" ids="Off,On"/>
+        <dip name="Demo Sounds" bits="13,14" ids="Silent,Medium,Low,Loud"/>
+        <dip name="Score Display" bits="15" ids="Off,On"/>
+        <!-- DSW3 -->
+        <dip name="Enable Bonus Track (with *A=On and *B=On )" bits="16" ids="On,Off"/>
+        <dip name="Enable RAVE (with *A=On) [*B]" bits="17" ids="On,Off"/>
+        <dip name="All Song Mode [*A]" bits="20" ids="On,Off"/>
+    </switches>
+
+    <buttons names="B1,B2,B3,B4,B5,-,Coin,Test,-,B6,B7,B8,B9" default="A,B,X,Y,L,-,Select,-,-,LT,RT,LB,RB" count="13"/>
+</misterromdescription>

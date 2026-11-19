@@ -1,0 +1,97 @@
+<misterromdescription>
+    <name>beatmania</name>
+    <setname same_dir="1">bm1stmix</setname>
+    <rbf>DJMain</rbf>
+    <mameversion>0289</mameversion>
+    <year>1997</year>
+    <manufacturer>Konami</manufacturer>
+    <category>Rhythm</category>
+
+    <!--
+      SDRAM layout; must match BASE_* in rtl/djmain_main.vhd.
+        0x000000  program ROM   1MB
+        0x100000  sprite ROM    2MB
+        0x300000  (unused)
+        0x800000  tile ROM      2MB
+        0x1000000 sound RAM (no ROM: loaded from the HDD at run time)
+    -->
+
+    <rom index="0" zip="/DJMain/bm1stmix.zip|/games/DJMain/bm1stmix.zip" md5="none">
+        <!-- program ROM: 68020 big-endian, even address is the high byte -->
+        <interleave output="16">
+            <part name="753jab01.6a" map="01"/>
+            <part name="753jab02.8a" map="10"/>
+        </interleave>
+
+        <!-- sprite ROM 2MB -->
+        <interleave output="16">
+            <part name="753jaa03.19a" map="01"/>
+            <part name="753jaa04.20a" map="10"/>
+        </interleave>
+        <interleave output="16">
+            <part name="753jaa05.22a" map="01"/>
+            <part name="753jaa06.24a" map="10"/>
+        </interleave>
+
+        <!-- pad 0x300000 to 0x800000 -->
+        <part repeat="0x500000">00</part>
+
+        <!-- tile ROM 2MB -->
+        <interleave output="16">
+            <part name="753jaa07.22d" map="01"/>
+            <part name="753jaa08.23d" map="10"/>
+        </interleave>
+        <interleave output="16">
+            <part name="753jaa09.25d" map="01"/>
+            <part name="753jaa10.27d" map="10"/>
+        </interleave>
+    </rom>
+
+    <!--
+      Disk check: CRC32 of LBA 0 (one raw 512-byte sector), so that a ROM set
+      and disk that do not belong together are rejected at boot. Big-endian.
+      bm1stmix (disk 753jaa11): 0x766FEEF0.
+    -->
+    <rom index="1">
+        <part>76 6F EE F0</part>
+    </rom>
+
+    <!--
+      Address of the power-on memory test routine (4 bytes, big-endian).
+      While Fast boot is on, the core makes it report a pass at once.
+    -->
+    <rom index="4">
+        <part>00 00 7A D8</part>
+    </rom>
+
+    <!--
+      For the OSD's Judgement window: where the game copies a chart, the
+      standard boundaries, and the charts whose GREAT window is unusually
+      narrow. See rtl/judge_table.vhd for the layout.
+    -->
+    <rom index="5">
+        <part>6C 00 F0 F6 FE 04 0C 12 18 3C 10 B2 00 07 6F C2 A3 74 00 07 B8 F9 C4 94 00 07 EB F7 16 EF 00 07 ED C7 17 B5 00 07 F1 93 FA 99 00 07</part>
+    </rom>
+
+    <!--
+      DIP names are shortened from the MAME 0.289 definitions: the MiSTer OSD
+      shows name and value on one line, and a long name leaves no room for the
+      value, which makes the item unusable.
+
+      Options are listed in ascending DIP value order; this cannot be changed.
+
+      Coinage options give the coins needed for 1P / 2P / continue.
+
+      MiSTer reads only the 3 bytes of switches that the board's DIPs have and
+      drops any item in a 4th byte, so Turntable speed is a core OSD item.
+    -->
+    <switches default="FF,FF,FF" base="0">
+        <!-- DSW1 -->
+        <dip name="Coinage" bits="0,4" ids="Free_Play,1P 3C / 2P 6C / Continue 2C,Free_Play,1P 2C / 2P 4C / Continue 2C,Free_Play,1P 3C / 2P 4C / Continue 1C,Free_Play,1P 2C / 2P 2C / Continue 2C,Free_Play,1P 3C / 2P 4C / Continue 3C,Free_Play,1P 2C / 2P 3C / Continue 2C,Free_Play,1P 3C / 2P 3C / Continue 2C,Free_Play,1P 1C / 2P 2C / Continue 1C,Free_Play,1P 3C / 2P 6C / Continue 1C,Free_Play,1P 1C / 2P 1C / Continue 1C,Free_Play,1P 3C / 2P 3C / Continue 3C,Free_Play,1P 2C / 2P 2C / Continue 1C,Free_Play,1P 3C / 2P 4C / Continue 2C,Free_Play,1P 2C / 2P 3C / Continue 1C,Free_Play,1P 3C / 2P 3C / Continue 1C,1P 3C / 2P 6C / Continue 3C,1P 2C / 2P 4C / Continue 1C"/>
+        <!-- DSW2 -->
+        <dip name="Demo Sounds" bits="13,14" ids="Silent,Medium,Low,Loud"/>
+        <dip name="Expert Mode" bits="15" ids="No,Yes"/>
+    </switches>
+
+    <buttons names="B1,B2,B3,B4,B5,Start,Coin,Test,Effect" default="A,B,X,Y,L,Start,Select,-,R" count="9"/>
+</misterromdescription>
