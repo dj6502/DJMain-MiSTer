@@ -91,7 +91,7 @@ Copy the files in `releases/` of this repository to the SD card (`/media/fat/`) 
     └── djmain/
         ├── bm1stmix.zip                   <- the ROM zips
         ├── bm2ndmix.zip
-        ├── bm3rdmix.zip
+        ├── bm3rdmixa.zip
         ├── bmcompmx.zip
         ├── bm4thmix.zip
         ├── bm5thmix.zip
@@ -108,8 +108,8 @@ Copy the files in `releases/` of this repository to the SD card (`/media/fat/`) 
         │   └── bm1stmix.chd               <- the disk images (.chd or .img)
         ├── bm2ndmix/
         │   └── bm2ndmix.img
-        ├── bm3rdmix/
-        │   └── bm3rdmix.img
+        ├── bm3rdmixa/
+        │   └── bm3rdmixa.img
         ├── bmcompmx/
         │   └── bmcompmx.img
         ├── bm4thmix/

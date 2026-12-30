@@ -91,7 +91,7 @@ Featuring DREAMS COME TRUE? なんですかそれは？ 🤔
     └── djmain/
         ├── bm1stmix.zip                   ← ROM の zip
         ├── bm2ndmix.zip
-        ├── bm3rdmix.zip
+        ├── bm3rdmixa.zip
         ├── bmcompmx.zip
         ├── bm4thmix.zip
         ├── bm5thmix.zip
@@ -108,8 +108,8 @@ Featuring DREAMS COME TRUE? なんですかそれは？ 🤔
         │   └── bm1stmix.chd               ← HDD イメージ（.chd か .img）
         ├── bm2ndmix/
         │   └── bm2ndmix.img
-        ├── bm3rdmix/
-        │   └── bm3rdmix.img
+        ├── bm3rdmixa/
+        │   └── bm3rdmixa.img
         ├── bmcompmx/
         │   └── bmcompmx.img
         ├── bm4thmix/

@@ -1,6 +1,7 @@
 <misterromdescription>
     <name>beatmania 3rd MIX</name>
-    <setname same_dir="1">bm3rdmixa</setname>
+    <!-- not bm3rdmixa: button mappings are saved under this name -->
+    <setname same_dir="1">bm3rdmix</setname>
     <rbf>DJMain</rbf>
     <mameversion>0289</mameversion>
     <year>1999</year>
@@ -16,7 +17,7 @@
         0x1000000 sound RAM (no ROM: loaded from the HDD at run time)
     -->
 
-    <rom index="0" zip="/DJMain/bm3rdmixa.zip|/games/DJMain/bm3rdmixa.zip" md5="none">
+    <rom index="0" zip="/DJMain/bm3rdmixa.zip|/games/DJMain/bm3rdmixa.zip|/DJMain/bm3rdmix.zip|/games/DJMain/bm3rdmix.zip" md5="none">
         <!-- program ROM: 68020 big-endian, even address is the high byte -->
         <interleave output="16">
             <part name="825jaa01.6a" map="01"/>
@@ -50,7 +51,7 @@
     <!--
       Disk check: CRC32 of LBA 0 (one raw 512-byte sector), so that a ROM
       set and disk that do not belong together are rejected at boot.
-      Big-endian. bm3rdmix: 0x3BA4DF46.
+      Big-endian. bm3rdmixa: 0x3BA4DF46.
     -->
     <rom index="1">
         <part>3B A4 DF 46</part>

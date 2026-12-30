@@ -17,6 +17,7 @@
 
 - 画面の外で待っているスプライトが多いと、スプライトに横縞が出ていた（2nd MIX の Event Mode の選曲画面など）
 - メモリが混み合うと、音楽が画面より遅れ、そのまま戻らないことがあった。今は追いつきます
+- 3rd MIX が、MAME の名前の ROM を見つけられなかった。このコアが使う版（ver JA-A）は、MAME では `bm3rdmixa` という名前なので、MRA が `bm3rdmixa.zip` を探すようにしました。中身が同じなら、`bm3rdmix.zip` という名前のままでも動きます。alhumbra さん、ありがとうございます（[#1](https://github.com/dj6502/DJMain-MiSTer/pull/1)）
 
 ### 既知の問題
 
@@ -25,9 +26,10 @@
 ### 2026-11-20 版からの更新
 
 1. `_Arcade/cores/DJMain_20261120.rbf` を消し、`DJMain_20261230.rbf` を置く
-2. CHD を使うなら、README の手順で `MiSTer_chd` も用意する
+2. `beatmania 3rd MIX.mra` を新しいものに入れ替える。設定とボタンの割り当ては、そのまま残ります
+3. CHD を使うなら、README の手順で `MiSTer_chd` も用意する
 
-今ある MRA、ROM、生のイメージは、そのまま使えます。
+ほかの MRA と、今ある ROM、生のイメージは、そのまま使えます。
 
 ## 2026-11-20
 
