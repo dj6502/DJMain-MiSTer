@@ -1,6 +1,6 @@
 <misterromdescription>
     <name>beatmania 3rd MIX</name>
-    <setname same_dir="1">bm3rdmix</setname>
+    <setname same_dir="1">bm3rdmixa</setname>
     <rbf>DJMain</rbf>
     <mameversion>0289</mameversion>
     <year>1999</year>
@@ -16,7 +16,7 @@
         0x1000000 sound RAM (no ROM: loaded from the HDD at run time)
     -->
 
-    <rom index="0" zip="/DJMain/bm3rdmix.zip|/games/DJMain/bm3rdmix.zip" md5="none">
+    <rom index="0" zip="/DJMain/bm3rdmixa.zip|/games/DJMain/bm3rdmixa.zip" md5="none">
         <!-- program ROM: 68020 big-endian, even address is the high byte -->
         <interleave output="16">
             <part name="825jaa01.6a" map="01"/>
