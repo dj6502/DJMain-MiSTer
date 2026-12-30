@@ -56,15 +56,16 @@ Featuring DREAMS COME TRUE? What's that? 🤔
 
 - A MiSTer (DE10-Nano, a 32MB SDRAM board and the I/O board)
 - The ROM set of the title (a MAME-format zip, e.g. `bm1stmix.zip`)
-- The hard disk image (see "Converting a CHD" below)
+- The hard disk image: a CHD from MAME, or a raw image converted from it (see "Preparing the hard disk image" below)
 - For beatmania 4th MIX and later, the password of the disk (see "Titles with a locked disk" below)
 
 ### Where the files go on the SD card
 
-Copy the files in `releases/` of this repository to the SD card (`/media/fat/`) as below: the MRAs to `_Arcade/_DJMain/` and the rbf to `_Arcade/cores/`. Then put the ROM zips and disk images in `games/djmain/`.
+Copy the files in `releases/` of this repository to the SD card (`/media/fat/`) as below: the MRAs to `_Arcade/_DJMain/`, the rbf to `_Arcade/cores/` and `MiSTer_chd` to the top of the card. Then put the ROM zips and disk images in `games/djmain/`.
 
 ```
 /media/fat/
+├── MiSTer_chd                             <- from releases/, for way A (CHD) only
 ├── _Arcade/
 │   ├── _DJMain/
 │   │   ├── beatmania.mra                  <- the MRAs from releases/
@@ -102,7 +103,7 @@ Copy the files in `releases/` of this repository to the SD card (`/media/fat/`) 
         ├── popn2.zip
         ├── popn3.zip
         ├── bm1stmix/
-        │   └── bm1stmix.img               <- the disk images
+        │   └── bm1stmix.chd               <- the disk images (.chd or .img)
         ├── bm2ndmix/
         │   └── bm2ndmix.img
         ├── bm3rdmix/
@@ -138,25 +139,58 @@ Copy the files in `releases/` of this repository to the SD card (`/media/fat/`) 
 - Put the ROM zips of every title in `games/djmain/`, and each disk image in a folder of its own under it (a folder per title keeps them apart; directly in `games/djmain/` works too). The ROMs do not go in `games/mame/`
 - You pick the disk image with `Mount Disk` in the OSD after the core starts
 
-### Converting a CHD
+### Preparing the hard disk image
 
-The standard MiSTer Main cannot read a CHD from MAME as it is; expand it into a raw image. `Mount Disk` may list `.chd` files too, but reading them needs a MiSTer Main with CHD support for this core. `chdman` comes with MAME (on Homebrew, `brew install rom-tools`).
+MAME keeps hard disks as `.chd` files. There are two ways to use one. The games run the same either way, so choose one:
 
-```sh
-chdman extractraw -i 753jaa11.chd -o bm1stmix.img
-```
+| | A. Use the CHD as it is | B. Convert it to a raw image |
+|---|---|---|
+| File to mount | `.chd` | `.img` |
+| Conversion on a PC | Not needed | Needed (`chdman`) |
+| Setup on the MiSTer | `MiSTer_chd` and two lines in `MiSTer.ini` | None |
+| Space on the SD card | Smaller (first beatmania 0.13GB, THE FINAL 2.4GB) | Larger (1.4GB, 10GB) |
 
-`tools/chd2img.sh` does the same:
+#### A. Use the CHD as it is
 
-```sh
-./tools/chd2img.sh 753jaa11.chd bm1stmix.img
-```
+The standard MiSTer Main (the program that runs MiSTer's menu and reads the disk) cannot read a CHD for this core, so `releases/` has a version that can: `MiSTer_chd`. It is used for DJMain only; your standard Main stays as it is.
+
+1. Copy `releases/MiSTer_chd` to the top of the SD card (`/media/fat/MiSTer_chd`)
+2. Add these two lines at the end of `/media/fat/MiSTer.ini` (if there is no such file, copy `MiSTer_example.ini` to `MiSTer.ini` first)
+
+   ```ini
+   [DJMain]
+   main=MiSTer_chd
+   ```
+
+3. Put the `.chd` in the title's folder, e.g. `games/djmain/bm1stmix/bm1stmix.chd`. Any file name works
+4. Start the title and pick the `.chd` with `Mount Disk` in the OSD
+
+If the game does not start, check steps 1 and 2: `Mount Disk` lists `.chd` files even with the standard Main, but the game cannot read them. If it stops with `E740`, see "Titles with a locked disk" below. To go back to the standard Main, delete the two lines.
+
+#### B. Convert it to a raw image
+
+This works with the standard Main; `MiSTer_chd` and the change to `MiSTer.ini` are not needed.
+
+1. On a PC, expand the CHD with `chdman`, which comes with MAME (on Homebrew, `brew install rom-tools`)
+
+   ```sh
+   chdman extractraw -i 753jaa11.chd -o bm1stmix.img
+   ```
+
+   `tools/chd2img.sh` does the same:
+
+   ```sh
+   ./tools/chd2img.sh 753jaa11.chd bm1stmix.img
+   ```
+
+2. Put the `.img` in the title's folder, e.g. `games/djmain/bm1stmix/bm1stmix.img`
+3. Start the title and pick the `.img` with `Mount Disk` in the OSD
 
 ### Titles with a locked disk (4th MIX to THE FINAL)
 
 The hard disk of 4th MIX and later titles is locked with an ATA user password. At boot the game sends the password to the disk with SECURITY UNLOCK (0xF2), and the disk can be read only if it matches. The core compares the two, as a real drive does.
 
-**Neither the core nor this repository contains any password.** A raw disk image does not carry the password that was set on the drive, so you have to add the password of your own disk to the title's MRA yourself:
+**Neither the core nor this repository contains any password.** The core takes the password only from the MRA, whether you mount a CHD or a raw image, so you have to add the password of your own disk to the title's MRA yourself:
 
 ```xml
     <rom index="2">
@@ -351,9 +385,32 @@ After `./cpu/apply.sh`, opening `DJMain.qpf` in the Quartus GUI and compiling do
 - The CPU core, TG68K.C, is a submodule (`third_party/TG68K.C`). `cpu/apply.sh` copies it into `cpu/` and applies `cpu/djmain.patch`. It needs `sh` and `patch` (on Windows, use WSL or Git Bash)
 - The date in `core_id.vh` appears at the bottom of the OSD; change it to tell your own builds apart
 
+### MiSTer_chd
+
+`releases/MiSTer_chd` is [Main_MiSTer](https://github.com/MiSTer-devel/Main_MiSTer) at commit `089b77faa044919d82669e3d4d84fb5d25480832` with `main/djmain-chd.patch` applied. To build it, use the ARM toolchain that Main_MiSTer asks for, in the folder that contains `DJMain-MiSTer`:
+
+```sh
+git clone https://github.com/MiSTer-devel/Main_MiSTer.git
+cd Main_MiSTer
+git checkout 089b77faa044
+git apply ../DJMain-MiSTer/main/djmain-chd.patch
+make                           # the result is bin/MiSTer
+```
+
+### Larger ROMs
+
+The core takes larger ROMs than the board carries. The titles listed above do not use them; they are there for your own MRAs. The first part of each ROM is where it always was, so existing MRAs work unchanged.
+
+| ROM | On the board | Up to | Place in `index="0"` |
+|---|---|---|---|
+| Program | 1MB | 4MB | 0x000000, and from 1MB on at 0x500000 (CPU 0x100000-0x3FFFFF) |
+| Sprites | 2MB | 4MB | 0x100000 |
+| Tiles | 2MB | 8MB | 0x800000 (tile attribute bits 8-9 are code bits 16-17) |
+
 ## Known problems
 
 - **Very rarely, the game freezes just after a song is picked.** That is the only moment the game reads the disk, so the IDE or the SDRAM arbitration is the suspect. It has not been reproduced
+- **Once, the first beatmania stopped with `E730 HDD ERROR` before the song select.** It did not happen again in 11 more starts, and the cause is not known
 
 ## Licence
 
@@ -367,6 +424,7 @@ The parts included here are licensed as follows:
 |---|---|---|
 | TG68K.C (Tobias Gubener) | `third_party/TG68K.C` (a git submodule); this core's changes are `cpu/djmain.patch` | LGPL-3.0-or-later |
 | SDRAM controller (Sorgelig's `sdram.sv`, ported to VHDL) | `rtl/sdram.vhd` | GPL-3.0 |
+| MiSTer's Main program (Main_MiSTer) | `releases/MiSTer_chd`; this core's changes are `main/djmain-chd.patch` | GPL-3.0 |
 | The MiSTer framework (Template_MiSTer) | `sys/` (a git submodule) | GPL-2.0-or-later |
 | The MAME 0.289 sources read as the specification (smf, Olivier Galibert, David Haywood) | [LICENSE-MAME](LICENSE-MAME) | BSD-3-Clause |
 

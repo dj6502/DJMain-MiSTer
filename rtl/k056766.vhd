@@ -31,7 +31,7 @@ entity k056766 is
     obj_be     : in  std_logic_vector(1 downto 0) := "11";
 
     -- sprite ROM in the external SDRAM, read 32 bits at a time
-    rom_addr   : out std_logic_vector(18 downto 0);
+    rom_addr   : out std_logic_vector(19 downto 0);   -- 4MB: codes 0x4000-0x7FFF too
     rom_req    : out std_logic;
     rom_ack    : in  std_logic;
     rom_data   : in  std_logic_vector(31 downto 0);
@@ -115,7 +115,7 @@ architecture rtl of k056766 is
   type state_t is (
     ST_IDLE, ST_COPY, ST_COPY_END, ST_CLR_ORD, ST_SCAN0, ST_SCAN1, ST_SCAN1B, ST_SCAN2,
     ST_NEXT_PRI, ST_RD0, ST_RD1, ST_RD2, ST_RD3, ST_RD4, ST_RD5,
-    ST_SCALE_X, ST_XDONE, ST_SCALE_Y, ST_YDONE, ST_ORIGIN,
+    ST_SCALE_X, ST_XDONE, ST_SCALE_Y, ST_YDONE, ST_ORIGIN, ST_RANGE,
     ST_CY_TEST, ST_TY, ST_TYDONE, ST_CX_CALC, ST_CELL, ST_ROMA_W, ST_ROMB_W,
     ST_PIX, ST_PIX_ADJ, ST_NEXT_CX, ST_NEXT_SPR
   );
@@ -135,6 +135,7 @@ architecture rtl of k056766 is
   signal xsc   : unsigned(23 downto 0) := (others => '0');
   signal ysc   : unsigned(23 downto 0) := (others => '0');
   signal ssize : integer range 1 to 8 := 1;
+  signal slog  : integer range 0 to 3 := 0;   -- log2 of ssize
   signal color : std_logic_vector(3 downto 0) := (others => '0');
   signal flipx, flipy : std_logic := '0';
   signal cy, cx : integer range 0 to 7 := 0;
@@ -147,7 +148,7 @@ architecture rtl of k056766 is
   signal acc   : integer range 0 to 8191 := 0;
   signal px    : integer range 0 to 4095 := 0;
   signal romA, romB : std_logic_vector(31 downto 0) := (others => '0');
-  signal w_addr : unsigned(18 downto 0) := (others => '0');
+  signal w_addr : unsigned(19 downto 0) := (others => '0');
   signal w_req  : std_logic := '0';
 
   -- 32/32 divider; not used when the scale is 1:1
@@ -397,6 +398,7 @@ begin
             ys    <= unsigned(o_rdata);
             flipx <= flags(10);
             flipy <= flags(11);
+            slog  <= to_integer(unsigned(flags(9 downto 8)));
             if    flags(9 downto 8) = "00" then ssize <= 1;
             elsif flags(9 downto 8) = "01" then ssize <= 2;
             elsif flags(9 downto 8) = "10" then ssize <= 4;
@@ -451,7 +453,26 @@ begin
             oxr   <= oxr - resize(signed('0' & shift_right(to_unsigned(ssize, 5) * xsc, 13)), 17);
             oyr   <= oyr - resize(signed('0' & shift_right(to_unsigned(ssize, 5) * ysc, 13)), 17);
             cy    <= 0;
-            state <= ST_CY_TEST;
+            state <= ST_RANGE;
+
+          -- Skip a sprite that misses this scanline or lies wholly off the
+          -- screen sideways with one test, instead of walking its cell rows.
+          -- Its cells run contiguously from the origin to (size x scale + 2048)
+          -- >> 12, so this covers exactly the rows and columns they would draw.
+          -- The 2nd MIX Event Mode song select parks 70 128x128 sprites below
+          -- and right of the screen (MAME 0.289); walking their cell rows took
+          -- about 2000 of the 3960 clocks of every scanline.
+          when ST_RANGE =>
+            ln := to_integer(unsigned(line_no));
+            -- ssize is a power of two, so a shift stands in for the multiply
+            if ln < to_integer(oyr) or
+               ln >= to_integer(oyr) + to_integer(shift_right(shift_left(resize(ysc, 27), slog) + 2048, 12)) or
+               to_integer(oxr) >= 512 or
+               to_integer(oxr) + to_integer(shift_right(shift_left(resize(xsc, 27), slog) + 2048, 12)) <= 0 then
+              state <= ST_NEXT_SPR;
+            else
+              state <= ST_CY_TEST;
+            end if;
 
           -- find which cell row this scanline falls in
           when ST_CY_TEST =>
@@ -521,7 +542,7 @@ begin
             c := to_integer(unsigned(code)) + XOFF(cxx) + YOFF(cyy);
             -- 128 bytes per tile = 32 words of 32 bits; a row is two words,
             -- 8 words apart
-            w_addr <= to_unsigned((c * 32 + (tyy mod 8) + 16 * (tyy / 8)) mod 524288, 19);
+            w_addr <= to_unsigned((c * 32 + (tyy mod 8) + 16 * (tyy / 8)) mod 1048576, 20);
             w_req  <= '1';
             state  <= ST_ROMA_W;
 

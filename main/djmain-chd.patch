@@ -1,0 +1,186 @@
+diff --git a/support.h b/support.h
+index f9932cb..9b39710 100644
+--- a/support.h
++++ b/support.h
+@@ -25,6 +25,7 @@
+ // Sun family support
+ #include "support/sun/sun.h"
+ #include "support/firebeat/firebeat.h"
++#include "support/djmain/djmain.h"
+ #include "support/sun/sun_enet.h"
+ // HP 9000 family support
+ #include "support/hp9k/hp9k.h"
+diff --git a/support/djmain/djmain.cpp b/support/djmain/djmain.cpp
+new file mode 100644
+index 0000000..4cf7164
+--- /dev/null
++++ b/support/djmain/djmain.cpp
+@@ -0,0 +1,129 @@
++// Konami DJMain arcade core: a hard disk CHD in the disk slot, served as its 512-byte sectors back
++// to back, the same bytes as "chdman extractraw" gives. A raw image goes through the generic path.
++
++#include <stdio.h>
++#include <string.h>
++#include <strings.h>
++#include <stdlib.h>
++#include <fcntl.h>
++
++#include <libchdr/chd.h>
++
++#include "../../file_io.h"
++#include "../../user_io.h"
++#include "../../spi.h"
++#include "djmain.h"
++
++#define DJ_DISK_SLOT 0
++#define DJ_SECTOR    512
++#define DJ_NO_HUNK   UINT32_MAX
++
++static const char DJ_CHD_MAGIC[] = "MComprHD";
++#define DJ_MAGIC_LEN 8
++
++static chd_file *chd = nullptr;
++static uint8_t  *hunkbuf = nullptr;
++static uint32_t  hunkbytes = 0;
++static uint32_t  hunknum = DJ_NO_HUNK;   // the hunk that hunkbuf holds
++static uint64_t  data_bytes = 0;
++
++char is_djmain()
++{
++	// the core's own name (CONF_STR), not the .mra's setname
++	return !strcasecmp(user_io_get_core_name(1), "DJMain");
++}
++
++void djmain_unmount(int index)
++{
++	if (index != DJ_DISK_SLOT) return;
++	if (chd) chd_close(chd);
++	free(hunkbuf);
++	chd = nullptr;
++	hunkbuf = nullptr;
++	hunkbytes = 0;
++	hunknum = DJ_NO_HUNK;
++	data_bytes = 0;
++}
++
++static int refuse(const char *name, const char *why, fileTYPE *f)
++{
++	printf("DJMain: cannot use %s: %s\n", name, why);
++	djmain_unmount(DJ_DISK_SLOT);
++	FileClose(f);
++	return 0;
++}
++
++int djmain_mount_hook(int index, const char *name, fileTYPE *f, int *writable)
++{
++	if (!is_djmain() || index != DJ_DISK_SLOT) return 1;
++	sd_service = djmain_sd_service;
++	djmain_unmount(index);
++
++	// By content, not by extension: the file may be named .img or boot.vhd.
++	char magic[DJ_MAGIC_LEN] = {};
++	int got = FileReadAdv(f, magic, sizeof(magic));
++	FileSeek(f, 0, SEEK_SET);
++	if (got != DJ_MAGIC_LEN || memcmp(magic, DJ_CHD_MAGIC, DJ_MAGIC_LEN)) return 1;
++
++	chd_error err = chd_open(getFullPath(name), CHD_OPEN_READ, NULL, &chd);
++	if (err != CHDERR_NONE)
++	{
++		chd = nullptr;
++		return refuse(name, chd_error_string(err), f);
++	}
++	int fd = fileno((FILE *)chd_core_file(chd)->argp);
++	if (fd >= 0) fcntl(fd, F_SETFD, FD_CLOEXEC);
++
++	const chd_header *h = chd_get_header(chd);
++	if (h->unitbytes != DJ_SECTOR) return refuse(name, "not a hard disk CHD", f);
++
++	hunkbuf = (uint8_t *)malloc(h->hunkbytes);
++	if (!hunkbuf) return refuse(name, "out of memory", f);
++	hunkbytes = h->hunkbytes;
++	data_bytes = h->logicalbytes;
++
++	*writable = 0;
++	f->size = (int64_t)data_bytes;
++	printf("DJMain: %s, a hard disk CHD of %llu bytes\n", name, (unsigned long long)data_bytes);
++	return 1;
++}
++
++int djmain_sd_service(int disk, fileTYPE *, int op, uint64_t lba, int sz, int ack)
++{
++	if (!op || !is_djmain() || disk != DJ_DISK_SLOT || !chd) return 0;
++
++	static uint8_t buf[UIO_BUFFER_SIZE];
++	if (!(op & 1) || sz > (int)sizeof(buf)) return -1;      // read-only
++
++	diskled_on();
++	uint64_t pos = lba * DJ_SECTOR;
++	for (int done = 0; done < sz; )
++	{
++		uint32_t off = (uint32_t)(pos % hunkbytes);
++		int n = (int)(hunkbytes - off);
++		if (n > sz - done) n = sz - done;
++
++		// The core must get a block even after an error: an empty one.
++		if (pos >= data_bytes) memset(buf + done, 0, n);
++		else
++		{
++			uint32_t h = (uint32_t)(pos / hunkbytes);
++			if (h != hunknum)
++			{
++				chd_error err = chd_read(chd, h, hunkbuf);
++				hunknum = (err == CHDERR_NONE) ? h : DJ_NO_HUNK;
++				if (err != CHDERR_NONE) printf("DJMain: CHD hunk %u: %s\n", h, chd_error_string(err));
++			}
++			if (hunknum == h) memcpy(buf + done, hunkbuf + off, n);
++			else memset(buf + done, 0, n);
++		}
++		done += n;
++		pos += n;
++	}
++
++	EnableIO();
++	spi_w(UIO_SECTOR_RD | ack);
++	spi_block_write(buf, user_io_get_width(), sz);
++	DisableIO();
++	return 1;
++}
+diff --git a/support/djmain/djmain.h b/support/djmain/djmain.h
+new file mode 100644
+index 0000000..042750b
+--- /dev/null
++++ b/support/djmain/djmain.h
+@@ -0,0 +1,13 @@
++#ifndef DJMAIN_H
++#define DJMAIN_H
++
++#include <stdint.h>
++#include "../../file_io.h"
++
++char is_djmain();
++int  djmain_mount_hook(int index, const char *name, fileTYPE *f, int *writable);
++void djmain_unmount(int index);
++// 0: not a DJMain CHD slot; 1: served; -1: refused
++int  djmain_sd_service(int disk, fileTYPE *f, int op, uint64_t lba, int sz, int ack);
++
++#endif
+diff --git a/user_io.cpp b/user_io.cpp
+index b248d40..747ea1a 100644
+--- a/user_io.cpp
++++ b/user_io.cpp
+@@ -2175,6 +2175,7 @@ int user_io_file_mount(const char *name, unsigned char index, char pre, int pre_
+ 				// Sun CD slot: CUE/CHD/raw image translation (support/sun)
+ 				if (ret) ret = sun_mount_hook(index, name, &sd_image[index], &writable);
+ 				if (ret) ret = firebeat_mount_hook(index, name, &sd_image[index], &writable);
++				if (ret) ret = djmain_mount_hook(index, name, &sd_image[index], &writable);
+ 				if (ret) ret = hp9k_mount_hook(index, name, &sd_image[index], &writable);
+ 				if (ret) ret = ibmrs6k_mount_hook(index, name, &sd_image[index], &writable);
+ 				if (ret) ret = sgi_mount_hook(index, name, &sd_image[index], &writable);
+@@ -2209,6 +2210,7 @@ int user_io_file_mount(const char *name, unsigned char index, char pre, int pre_
+ 		mac_cdrom_unmount(index);
+ 		sun_unmount(index);
+ 		firebeat_unmount(index);
++		djmain_unmount(index);
+ 		hp9k_unmount(index);
+ 		ibmrs6k_unmount(index);
+ 		sgi_unmount(index);

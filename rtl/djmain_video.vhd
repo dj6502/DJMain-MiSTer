@@ -89,12 +89,12 @@ entity djmain_video is
     pri_spr   : in  std_logic_vector(7 downto 0);
 
     -- ROM reads, to the SDRAM arbiter
-    trom_addr : out std_logic_vector(18 downto 0);
+    trom_addr : out std_logic_vector(20 downto 0);
     trom_req  : out std_logic;
     trom_ack  : in  std_logic;
     trom_data : in  std_logic_vector(31 downto 0);
 
-    srom_addr : out std_logic_vector(18 downto 0);
+    srom_addr : out std_logic_vector(19 downto 0);
     srom_req  : out std_logic;
     srom_ack  : in  std_logic;
     srom_data : in  std_logic_vector(31 downto 0);

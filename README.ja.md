@@ -56,15 +56,16 @@ Featuring DREAMS COME TRUE? なんですかそれは？ 🤔
 
 - MiSTer（DE10-Nano、32MB の SDRAM 基板、I/O ボード）
 - ROM（MAME 形式の zip。例 `bm1stmix.zip`）
-- HDD イメージ。（下の「CHD を変換する」を参照）
+- HDD イメージ。MAME の CHD か、それを変換した生のイメージ（下の「HDD イメージを用意する」を参照）
 - beatmania 4th MIX 以降は、ディスクのパスワード（下の「ディスクに鍵のかかったタイトル」を参照）
 
 ### SD カード上の置き場所
 
-このリポジトリの `releases/` にあるファイルを、下の並びで SD カード（`/media/fat/`）に置いてください。MRA は `_Arcade/_DJMain/` に、rbf は `_Arcade/cores/` に置きます。そのうえで、ROM の zip と HDD イメージを `games/djmain/` に置いてください。
+このリポジトリの `releases/` にあるファイルを、下の並びで SD カード（`/media/fat/`）に置いてください。MRA は `_Arcade/_DJMain/` に、rbf は `_Arcade/cores/` に、`MiSTer_chd` は SD カードの一番上に置きます。そのうえで、ROM の zip と HDD イメージを `games/djmain/` に置いてください。
 
 ```text
 /media/fat/
+├── MiSTer_chd                             ← releases/ から。方法 A（CHD）のときだけ必要
 ├── _Arcade/
 │   ├── _DJMain/
 │   │   ├── beatmania.mra                  ← releases/ の MRA
@@ -102,7 +103,7 @@ Featuring DREAMS COME TRUE? なんですかそれは？ 🤔
         ├── popn2.zip
         ├── popn3.zip
         ├── bm1stmix/
-        │   └── bm1stmix.img               ← HDD イメージ
+        │   └── bm1stmix.chd               ← HDD イメージ（.chd か .img）
         ├── bm2ndmix/
         │   └── bm2ndmix.img
         ├── bm3rdmix/
@@ -138,25 +139,58 @@ Featuring DREAMS COME TRUE? なんですかそれは？ 🤔
 - ROM の zip は、どのタイトルのものも `games/djmain/` に置いてください。HDD イメージは、その下にタイトルごとのフォルダを作って入れると整理できます（`games/djmain/` に直接置いても構いません）。ROM は `games/mame/` には置きません
 - HDD イメージは、起動後に OSD の `Mount Disk` で選びます
 
-### CHD を変換する
+### HDD イメージを用意する
 
-標準の MiSTer Main は MAME の CHD をそのままでは読めないので、生のイメージに展開します。`Mount Disk` に `.chd` が出ることもありますが、読むにはこのコアの CHD に対応した MiSTer Main が必要です。`chdman` は MAME に付属しています（Homebrew なら `brew install rom-tools`）。
+MAME の HDD は `.chd` というファイルです。使い方は 2 通りあります。どちらでもゲームの動きは同じなので、片方を選んでください。
 
-```sh
-chdman extractraw -i 753jaa11.chd -o bm1stmix.img
-```
+| | A. CHD をそのまま使う | B. 生のイメージに変換して使う |
+| --- | --- | --- |
+| 選ぶファイル | `.chd` | `.img` |
+| PC での変換 | 不要 | 必要（`chdman`） |
+| MiSTer 側の準備 | `MiSTer_chd` を置き、`MiSTer.ini` に 2 行足す | 不要 |
+| SD カードの使用量 | 少ない（初代 0.13GB、THE FINAL 2.4GB） | 多い（初代 1.4GB、THE FINAL 10GB） |
 
-同じことをする `tools/chd2img.sh` も入っています。
+#### A. CHD をそのまま使う
 
-```sh
-./tools/chd2img.sh 753jaa11.chd bm1stmix.img
-```
+標準の MiSTer Main（MiSTer のメニューを動かし、ディスクを読むプログラム）は、このコアの CHD を読めません。そこで、読めるようにした `MiSTer_chd` を `releases/` に入れてあります。使われるのは DJMain のときだけで、標準の Main はそのまま残ります。
+
+1. `releases/MiSTer_chd` を SD カードの一番上に置く（`/media/fat/MiSTer_chd`）
+2. `/media/fat/MiSTer.ini` の最後に、次の 2 行を足す（ファイルが無ければ、先に `MiSTer_example.ini` を `MiSTer.ini` という名前で写す）
+
+   ```ini
+   [DJMain]
+   main=MiSTer_chd
+   ```
+
+3. `.chd` をタイトルのフォルダに置く（例 `games/djmain/bm1stmix/bm1stmix.chd`）。ファイル名は何でも構いません
+4. タイトルを起動し、OSD の `Mount Disk` で `.chd` を選ぶ
+
+ゲームが起動しないときは、1 と 2 を確かめてください。標準の Main でも `Mount Disk` に `.chd` は出ますが、ゲームからは読めません。`E740` で止まるときは、下の「ディスクに鍵のかかったタイトル」を参照してください。標準の Main に戻すときは、足した 2 行を消してください。
+
+#### B. 生のイメージに変換して使う
+
+標準の Main のままで使えます。`MiSTer_chd` も `MiSTer.ini` の変更も要りません。
+
+1. PC で、`chdman` を使って CHD を展開する。`chdman` は MAME に付属しています（Homebrew なら `brew install rom-tools`）
+
+   ```sh
+   chdman extractraw -i 753jaa11.chd -o bm1stmix.img
+   ```
+
+   同じことをする `tools/chd2img.sh` も入っています。
+
+   ```sh
+   ./tools/chd2img.sh 753jaa11.chd bm1stmix.img
+   ```
+
+2. `.img` をタイトルのフォルダに置く（例 `games/djmain/bm1stmix/bm1stmix.img`）
+3. タイトルを起動し、OSD の `Mount Disk` で `.img` を選ぶ
 
 ### ディスクに鍵のかかったタイトル（4th MIX ~ THE FINAL）
 
 4th MIX 以降のタイトルは、HDD に ATA の利用者パスワードがかかっています。ゲームは起動時に SECURITY UNLOCK（0xF2）でパスワードを HDD へ送り、合ったときだけ HDD が読めるようになります。コアは本物のドライブと同じく、この 2 つを照合します。
 
-**コアにもこのリポジトリにも、パスワードは一切含まれていません。** 生のディスクイメージには、ドライブに設定されていたパスワードが含まれないので、手元のディスクのパスワードを、そのタイトルの MRA に自分で書き足してください。
+**コアにもこのリポジトリにも、パスワードは一切含まれていません。** CHD でも生のイメージでも、コアはパスワードを MRA からしか読みません。そのため、手元のディスクのパスワードを、そのタイトルの MRA に自分で書き足してください。
 
 ```xml
     <rom index="2">
@@ -351,9 +385,32 @@ quartus_sh --flow compile DJMain
 - CPU コアの TG68K.C は submodule（`third_party/TG68K.C`）です。`cpu/apply.sh` がそこから `cpu/` へ写し、`cpu/djmain.patch` を当てます。実行には `sh` と `patch` が要ります（Windows なら WSL か Git Bash で）
 - `core_id.vh` の日付は、OSD の一番下に出ます。自分でビルドしたものと見分けるときに書き換えてください
 
+### MiSTer_chd
+
+`releases/MiSTer_chd` は、[Main_MiSTer](https://github.com/MiSTer-devel/Main_MiSTer) のコミット `089b77faa044919d82669e3d4d84fb5d25480832` に `main/djmain-chd.patch` を当てたものです。ビルドには、Main_MiSTer が指定する ARM 用のツールチェーンを使います。`DJMain-MiSTer` が置いてあるフォルダで実行してください。
+
+```sh
+git clone https://github.com/MiSTer-devel/Main_MiSTer.git
+cd Main_MiSTer
+git checkout 089b77faa044
+git apply ../DJMain-MiSTer/main/djmain-chd.patch
+make                           # 出来上がりは bin/MiSTer
+```
+
+### 大きい ROM
+
+このコアは、基板に載っているものより大きい ROM を使えます。上に挙げたタイトルは使いません。自分で MRA を作るときのためのものです。各 ROM の先頭の位置は変わらないので、これまでの MRA はそのまま動きます。
+
+| ROM | 基板 | 最大 | `index="0"` の中の位置 |
+| --- | --- | --- | --- |
+| プログラム | 1MB | 4MB | 0x000000。1MB から先は 0x500000（CPU の 0x100000-0x3FFFFF） |
+| スプライト | 2MB | 4MB | 0x100000 |
+| タイル | 2MB | 8MB | 0x800000（タイルの属性のビット 8-9 が、番号のビット 16-17） |
+
 ## 既知の問題
 
 - **曲を選んだ直後に、ごく稀に固まる。** この瞬間はゲームがディスクを読む唯一のタイミングなので、IDE か SDRAM の取り合いを疑っています。再現できていません
+- **初代 beatmania が、選曲画面の前に `E730 HDD ERROR` で一度だけ止まった。** その後 11 回起動しても起きず、原因は分かっていません
 
 ## ライセンス
 
@@ -367,6 +424,7 @@ GPL-3.0-or-later です。全文は [LICENSE](LICENSE) にあります。
 | --- | --- | --- |
 | TG68K.C（Tobias Gubener） | `third_party/TG68K.C`（git submodule）。このコア用の差分は `cpu/djmain.patch` | LGPL-3.0-or-later |
 | SDRAM 制御器（Sorgelig の `sdram.sv` を VHDL に移植） | `rtl/sdram.vhd` | GPL-3.0 |
+| MiSTer の Main プログラム（Main_MiSTer） | `releases/MiSTer_chd`。このコア用の差分は `main/djmain-chd.patch` | GPL-3.0 |
 | MiSTer の枠組み（Template_MiSTer） | `sys/`（git submodule） | GPL-2.0-or-later |
 | 仕様書として読んだ MAME 0.289 のソース（smf、Olivier Galibert、David Haywood） | [LICENSE-MAME](LICENSE-MAME) | BSD-3-Clause |
 

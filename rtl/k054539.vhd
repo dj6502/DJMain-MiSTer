@@ -239,6 +239,15 @@ architecture rtl of k054539 is
   -- clock instead; with ~2000 clocks per sample, being 8 clocks late is fine.
   signal keyon_req : std_logic_vector(7 downto 0) := (others => '0');
 
+  -- Sample ticks that arrived while a sample was still being worked out. One
+  -- pass can take longer than the time between ticks when the video ports hold
+  -- the SDRAM, and a lost tick would leave every channel one sample behind the
+  -- picture for good. They are made up as soon as the engine is free, for a
+  -- stall of up to TICK_MAX ticks. The made-up samples come in a burst, of which
+  -- the output keeps the last: a short skip, with the play positions right again.
+  constant TICK_MAX  : integer := 63;
+  signal tick_pend : integer range 0 to TICK_MAX := 0;
+
   -- register address helpers
   function ch_base(c : integer) return integer is
   begin
@@ -324,6 +333,7 @@ begin
         ch_pval <= (others => (others => '0'));
         ch_nib  <= (others => '0');
         keyon_req <= (others => '0');
+        tick_pend <= 0;
         w_req   <= '0';
         out_l   <= (others => '0');
         out_r   <= (others => '0');
@@ -398,10 +408,19 @@ begin
         state_dbg <= std_logic_vector(to_unsigned(state_t'pos(state), 5));
         ch_dbg    <= std_logic_vector(to_unsigned(ch, 3));
 
+        -- ST_IDLE takes one tick: the one arriving now, or a pending one
+        if state = ST_IDLE then
+          if sample_tick = '0' and tick_pend > 0 then
+            tick_pend <= tick_pend - 1;
+          end if;
+        elsif sample_tick = '1' and tick_pend < TICK_MAX then
+          tick_pend <= tick_pend + 1;
+        end if;
+
         case state is
 
           when ST_IDLE =>
-            if sample_tick = '1' then
+            if sample_tick = '1' or tick_pend > 0 then
               -- 0x22F bit 0 enables PCM as a whole
               if regs(16#22F#)(0) = '1' then
                 rv_raddr <= rv_pos;

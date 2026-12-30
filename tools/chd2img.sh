@@ -1,6 +1,6 @@
 #!/bin/sh
-# Expands a CHD (MAME's compressed disk image) into a raw image. The MiSTer
-# side reads a raw image directly, so this is the form it needs.
+# Expands a CHD (MAME's compressed disk image) into a raw image, the form
+# the standard MiSTer Main reads.
 #
 #   ./tools/chd2img.sh 853jaa11.chd disk/bm2ndmix.img
 #

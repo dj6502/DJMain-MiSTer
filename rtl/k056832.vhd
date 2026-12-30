@@ -10,6 +10,9 @@
 --   (attribute, code)
 --   Tiles are 8x8, 4bpp, 32 bytes. Scrolling is XY only.
 --   Attribute bits 0-5 are the colour, bits 6-7 flip.
+--   Bits 8-9 are tile code bits 16-17, for a tile ROM of up to 8MB. The stock
+--   ROMs are 2MB; in MAME their games leave the bits 0 from boot into the first
+--   screens of a game.
 --   Palette index = colour * 16 + pixel value
 --
 -- Not implemented (unused by DJMain):
@@ -58,7 +61,7 @@ entity k056832 is
     vram_be    : in  std_logic_vector(1 downto 0) := "11";
 
     -- Tile ROM in the external SDRAM, read 32 bits at a time
-    rom_addr   : out std_logic_vector(18 downto 0);
+    rom_addr   : out std_logic_vector(20 downto 0);
     rom_req    : out std_logic;
     rom_ack    : in  std_logic;
     rom_data   : in  std_logic_vector(31 downto 0);
@@ -149,7 +152,7 @@ architecture rtl of k056832 is
 
   signal v_raddr   : unsigned(15 downto 0) := (others => '0');
   signal v_rdata   : std_logic_vector(15 downto 0) := (others => '0');
-  signal w_addr    : unsigned(18 downto 0) := (others => '0');
+  signal w_addr    : unsigned(20 downto 0) := (others => '0');
   signal w_req     : std_logic := '0';
 
   -- page = ((rowstart + row) & 3) * 4 + ((colstart + col) & 3)
@@ -370,7 +373,7 @@ begin
             -- a vertical flip mirrors the row within the tile
             flip := flipovr and attr(7 downto 6);
             if flip(1) = '1' then fyv := not fy; else fyv := fy; end if;
-            w_addr <= unsigned(c) & "000" or resize(fyv, 19);
+            w_addr <= unsigned(attr(9 downto 8)) & unsigned(c) & "000" or resize(fyv, 21);
             w_req  <= '1';
             if scr_x + 8 < 512 then la_step <= 0; else la_step <= 5; end if;
             state  <= ST_ROM_WAIT;

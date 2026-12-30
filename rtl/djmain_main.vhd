@@ -301,6 +301,10 @@ architecture rtl of djmain_main is
 
   -- where things live in the SDRAM
   constant BASE_PRG  : integer := 16#0000000#;
+  -- Program ROM of up to 4MB: CPU 0x100000-0x3FFFFF is at SDRAM 0x500000. 0x40
+  -- is the difference in units of 64KB. The stock ROMs are 1MB; in MAME their
+  -- games read nothing here from boot into the first screens of a game.
+  constant PRGX_OFS  : unsigned(23 downto 16) := x"40";
   constant BASE_SPR  : integer := 16#0100000#;
   constant BASE_TILE : integer := 16#0800000#;
   constant BASE_WAVE : integer := 16#1000000#;
@@ -418,7 +422,8 @@ architecture rtl of djmain_main is
   signal pal_we    : std_logic := '0';
   signal vbl_irq   : std_logic;
 
-  signal trom_addr, srom_addr : std_logic_vector(18 downto 0);
+  signal trom_addr : std_logic_vector(20 downto 0);
+  signal srom_addr : std_logic_vector(19 downto 0);   -- sprite ROM 4MB (0x100000-0x4FFFFF)
   signal trom_req, trom_ack, srom_req, srom_ack : std_logic;
 
   -- The palette is read and written 32 bits at a time, so keep the high 16
@@ -1326,9 +1331,12 @@ begin
               bstate <= BS_FAST;
               fastq  <= 1;
 
-            elsif nWr = '1' and a < x"100000" then
+            elsif nWr = '1' and a < x"400000" then
               -- program ROM read, through the instruction cache
               ic_addr <= std_logic_vector(a);
+              if a >= x"100000" then
+                ic_addr(23 downto 16) <= std_logic_vector(a(23 downto 16) + PRGX_OFS);
+              end if;
               ic_req  <= '1';
               bstate  <= BS_WAIT_IC;
 
