@@ -2,6 +2,8 @@
 
 [English](README.md) / 日本語
 
+版ごとの変更点: [RELEASE.ja.md](RELEASE.ja.md)
+
 Happy 28th "20, November"! 11 月 20 日に、このコアを公開できたことをとても嬉しく思います。
 
 このリポジトリは、Konami の DJMain 基板を MiSTer FPGA（DE10-Nano）で動かすコアです。

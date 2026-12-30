@@ -2,6 +2,8 @@
 
 English / [日本語](README.ja.md)
 
+What changed in each release: [RELEASE.md](RELEASE.md)
+
 Happy 28th "20, November"! We are very happy to release this core on November 20.
 
 This repository is a core that runs Konami's DJMain arcade board on the MiSTer FPGA (DE10-Nano).
