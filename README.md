@@ -140,7 +140,7 @@ Copy the files in `releases/` of this repository to the SD card (`/media/fat/`) 
 
 ### Converting a CHD
 
-A CHD from MAME cannot be read as it is; expand it into a raw image. `chdman` comes with MAME (on Homebrew, `brew install rom-tools`).
+The standard MiSTer Main cannot read a CHD from MAME as it is; expand it into a raw image. `Mount Disk` may list `.chd` files too, but reading them needs a MiSTer Main with CHD support for this core. `chdman` comes with MAME (on Homebrew, `brew install rom-tools`).
 
 ```sh
 chdman extractraw -i 753jaa11.chd -o bm1stmix.img

@@ -78,7 +78,7 @@ localparam CONF_STR = {
 	// version line to read it is a nuisance.
 	"-,Ver ",`CORE_ID_STR,";",
 	"-;",
-	"S0,IMG,Mount Disk;",
+	"S0,IMGCHD,Mount Disk;",
 `ifdef DJMAIN_DEBUG_LIGHT
 	"S1,BIN,Debug dump;",
 `endif

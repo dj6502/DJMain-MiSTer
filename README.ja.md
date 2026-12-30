@@ -140,7 +140,7 @@ Featuring DREAMS COME TRUE? なんですかそれは？ 🤔
 
 ### CHD を変換する
 
-MAME の CHD はそのままでは読めないので、生のイメージに展開します。`chdman` は MAME に付属しています（Homebrew なら `brew install rom-tools`）。
+標準の MiSTer Main は MAME の CHD をそのままでは読めないので、生のイメージに展開します。`Mount Disk` に `.chd` が出ることもありますが、読むにはこのコアの CHD に対応した MiSTer Main が必要です。`chdman` は MAME に付属しています（Homebrew なら `brew install rom-tools`）。
 
 ```sh
 chdman extractraw -i 753jaa11.chd -o bm1stmix.img
