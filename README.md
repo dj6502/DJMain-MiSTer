@@ -32,6 +32,30 @@ The core should support the DJMain titles from the first beatmania to THE FINAL,
 
 Other titles that run on the DJMain board can be supported by writing an MRA file for them.
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/titles/bm1stmix.png" width="160" alt="beatmania"><br>beatmania</td>
+    <td align="center"><img src="docs/titles/bm2ndmix.png" width="160" alt="beatmania 2nd MIX"><br>2nd MIX</td>
+    <td align="center"><img src="docs/titles/bm3rdmix.png" width="160" alt="beatmania 3rd MIX"><br>3rd MIX</td>
+    <td align="center"><img src="docs/titles/bmcompmx.png" width="160" alt="beatmania Complete MIX"><br>Complete MIX</td>
+    <td align="center"><img src="docs/titles/bm4thmix.png" width="160" alt="beatmania 4th MIX"><br>4th MIX</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/titles/bm5thmix.png" width="160" alt="beatmania 5th MIX"><br>5th MIX</td>
+    <td align="center"><img src="docs/titles/bmcompm2.png" width="160" alt="beatmania Complete MIX 2"><br>Complete MIX 2</td>
+    <td align="center"><img src="docs/titles/bmclubmx.png" width="160" alt="beatmania Club MIX"><br>Club MIX</td>
+    <td align="center"><img src="docs/titles/bmcorerm.png" width="160" alt="beatmania CORE REMIX"><br>CORE REMIX</td>
+    <td align="center"><img src="docs/titles/bm6thmix.png" width="160" alt="beatmania 6th MIX"><br>6th MIX</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/titles/bm7thmix.png" width="160" alt="beatmania 7th MIX"><br>7th MIX</td>
+    <td align="center"><img src="docs/titles/bmfinal.png" width="160" alt="beatmania THE FINAL"><br>THE FINAL</td>
+    <td align="center"><img src="docs/titles/popn1a.png" width="160" alt="Pop'n Music"><br>Pop'n Music</td>
+    <td align="center"><img src="docs/titles/popn2.png" width="160" alt="Pop'n Music 2"><br>Pop'n Music 2</td>
+    <td align="center"><img src="docs/titles/popn3.png" width="160" alt="Pop'n Music 3"><br>Pop'n Music 3</td>
+  </tr>
+</table>
+
 | Title | Disk password? |
 |---|---|
 | beatmania (1st MIX) | - |
